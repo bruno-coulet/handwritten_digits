@@ -16,10 +16,15 @@ wheels/
 *.pyc
 __pycache__/
 
+# DB
+*.db
+mlflow.db
+
 # Donnees locales
-data/
+# data/ managed by DVC, holds large .npz but keeps pointers to the actual files in .dvc
 temp/
 
 # Fichiers IA (instructions locales, non versionnees en entreprise)
 CLAUDE.md
 .github/copilot-instructions.md
+/holdout

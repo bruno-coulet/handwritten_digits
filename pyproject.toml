@@ -22,3 +22,8 @@ dependencies = [
     "ucimlrepo>=0.0.7",
     "torchvision>=0.29.2",
 ]
+
+[dependency-groups]
+dev = [
+    "dvc-gdrive>=3.0.1",
+]
