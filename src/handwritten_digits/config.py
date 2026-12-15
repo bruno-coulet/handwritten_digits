@@ -24,6 +24,7 @@ MODELS_DIR: Final[Path] = BASE_DIR / "models"
 BEST_MODEL_PATH: Final[Path] = MODELS_DIR / "best_model.keras"
 NOTEBOOKS_DIR: Final[Path] = BASE_DIR / "notebooks"
 TESTS_DIR: Final[Path] = BASE_DIR / "tests"
+FIGURES_DIR = BASE_DIR / "reports" / "figures"
 
 # Constantes du jeu de données (MNIST)
 IMAGE_SIZE: Final[tuple[int, int]] = (28, 28)
