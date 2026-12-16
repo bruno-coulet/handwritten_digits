@@ -38,8 +38,8 @@ VAL_SIZE: Final[int] = 6_000
 TEST_SIZE: Final[int] = 10_000
 
 # Configuration DagsHub & MLflow
-DAGSHUB_REPO_OWNER: Final[str] = os.getenv("DAGSHUB_REPO_OWNER", "bruno-coulet")
-DAGSHUB_REPO_NAME: Final[str] = os.getenv("DAGSHUB_REPO_NAME", "handwritten_digits")
+# DAGSHUB_REPO_OWNER: Final[str] = os.getenv("DAGSHUB_REPO_OWNER", "bruno-coulet")
+# DAGSHUB_REPO_NAME: Final[str] = os.getenv("DAGSHUB_REPO_NAME", "handwritten_digits")
 
 MLFLOW_DB_PATH: Final[Path] = BASE_DIR / "mlflow.db"
 MLFLOW_TRACKING_URI: Final[str] = os.getenv(
@@ -48,3 +48,8 @@ MLFLOW_TRACKING_URI: Final[str] = os.getenv(
 )
 
 EXPERIMENT_NAME: str = os.getenv("MLFLOW_EXPERIMENT_NAME", "handwritten_digits_mnist")
+
+# Training hyperparameters
+BATCH_SIZE = 128
+EPOCHS = 20
+PATIENCE = 4
