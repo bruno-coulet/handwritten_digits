@@ -8,3 +8,5 @@ BASE_DIR: Final[Path] = here()
 
 MODELS_DIR: Final[Path] = BASE_DIR / "checkpoints"
 MODEL_FILENAME = "cnn_baseline.keras"
+
+BASE_TESTS_DIR = BASE_DIR / "tests" / "data"
