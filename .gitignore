@@ -15,6 +15,9 @@ wheels/
 .dvc/
 
 
+notebooks/.DS_Store
+.DS_Store
+
 # Artefacts locaux MLflow, modeles et donnees DVC
 *.db
 *.keras
