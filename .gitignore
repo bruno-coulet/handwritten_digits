@@ -12,9 +12,22 @@ wheels/
 # Securite
 .env
 
+.dvc/
+
+
+notebooks/.DS_Store
+.DS_Store
+
+# Artefacts locaux MLflow, modeles et donnees DVC
 *.db
+*.keras
+holdout/
+structure.md
 
 mlruns/
+mlflow.db
+*.log
+models/
 .dagshub/
 
 # Caches Python
