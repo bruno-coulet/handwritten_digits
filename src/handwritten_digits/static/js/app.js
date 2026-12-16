@@ -26,7 +26,7 @@ function updatePreview(file) {
     fileLabel.innerHTML = `Fichier sélectionné : <strong>${file.name}</strong>`;
     const reader = new FileReader();
     reader.onload = (e) => {
-    previewImg.src = e.target.result;
+        previewImg.src = e.target.result;
     };
     reader.readAsDataURL(file);
 }
@@ -34,7 +34,7 @@ function updatePreview(file) {
 fileInput.addEventListener("change", () => {
     clearError();
     if (fileInput.files.length > 0) {
-    updatePreview(fileInput.files[0]);
+        updatePreview(fileInput.files[0]);
     }
 });
 
@@ -56,7 +56,7 @@ dropzone.addEventListener("drop", (e) => {
     clearError();
     const files = e.dataTransfer.files;
     if (files && files.length > 0) {
-    fileInput.files = files;
+        fileInput.files = files;
     updatePreview(files[0]);
     }
 });
@@ -90,6 +90,9 @@ form.addEventListener("submit", async (e) => {
         showError("Choisis d'abord une image.");
         return;
     }
+
+    const selectedFile = fileInput.files[0];
+    updatePreview(selectedFile);
 
     const formData = new FormData();
     formData.append("file", fileInput.files[0]);
