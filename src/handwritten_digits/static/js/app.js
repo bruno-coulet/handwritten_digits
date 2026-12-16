@@ -104,22 +104,22 @@ form.addEventListener("submit", async (e) => {
         });
         const data = await response.json();
 
-    if (!response.ok) {
-        showError(data.error || `Erreur HTTP ${response.status}`);
-        return;
-    }
+        if (!response.ok) {
+            showError(data.error || `Erreur HTTP ${response.status}`);
+            return;
+        }
 
-    const topDigit = data.predicted_digit;
-    const topProb = data.confidence ?? Math.max(...data.probabilities);
+        const topDigit = data.digit;
+        const topProb = data.confidence ?? Math.max(...data.probabilities);
 
-    predictedDigitEl.textContent = topDigit;
-    predictedConfEl.textContent = `Confiance : ${(topProb * 100).toFixed(1)}%`;
-    renderProbabilities(data.probabilities || {}, topDigit);
-    resultsBox.style.display = "grid";
+        predictedDigitEl.textContent = topDigit;
+        predictedConfEl.textContent = `Confiance : ${(topProb * 100).toFixed(1)}%`;
+        renderProbabilities(data.probabilities || {}, topDigit);
+        resultsBox.style.display = "grid";
     } catch (err) {
-    showError(`Erreur réseau : ${err.message}`);
+        showError(`Erreur réseau : ${err.message}`);
     } finally {
-    submitBtn.disabled = false;
-    submitBtn.textContent = "Prédire";
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Prédire";
     }
 });

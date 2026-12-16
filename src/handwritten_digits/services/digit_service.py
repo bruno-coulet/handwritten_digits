@@ -120,8 +120,17 @@ class DigitPredictionService:
         # image = canvas
 
         # Redimensionnement direct en 28x28 (sans recadrage/centrage 20x20)
-        if image.size != (28, 28):
-            image = image.resize((28, 28), Image.Resampling.BILINEAR)
+        # if image.size != (28, 28):
+        #     image = image.resize((28, 28), Image.Resampling.BILINEAR)
+
+        # Ancienne version : chiffre recadré en 20x20, centré dans 28x28
+        bbox = image.point(lambda p: 255 if p > 50 else 0).getbbox()
+        if bbox is None:
+            raise InvalidImageError("Aucun chiffre détecté dans l'image")
+        digit = ImageOps.contain(image.crop(bbox), (20, 20))
+        canvas = Image.new("L", (28, 28), 0)
+        canvas.paste(digit, ((28 - digit.width) // 2, (28 - digit.height) // 2))
+        image = canvas            
 
         array = np.asarray(image, dtype="float32") / 255.0
         return array.reshape(1, 28, 28, 1)
