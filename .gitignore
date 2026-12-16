@@ -22,6 +22,9 @@ holdout/
 structure.md
 
 mlruns/
+mlflow.db
+*.log
+models/
 .dagshub/
 
 # Caches Python
