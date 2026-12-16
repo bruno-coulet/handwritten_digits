@@ -1,0 +1,28 @@
+services:
+  flask-cnn:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: handwritten-digits-flask
+    ports:
+      - "8080:8080"
+    environment:
+      - PYTHONUNBUFFERED=1
+      - PYTHONPATH=/app/src
+      - MODEL_PATH=/app/checkpoints
+    volumes:
+      # Code source monté (pratique en dev avec --reload sur Gunicorn)
+      - ./src:/app/src
+      # Checkpoint CNN en lecture seule
+      - ./checkpoints:/app/checkpoints:ro
+      # Stockage par défaut des artefacts serveur MLflow
+      - ./mlartifacts:/app/mlartifacts
+      # Préserve le /app/.venv installé par uv dans l'image
+      - /app/.venv
+    networks:
+      - digits-net
+    restart: unless-stopped
+
+networks:
+  digits-net:
+    driver: bridge

@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MNIST Digit Classifier</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #0b1220;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-hover: #0ea5e9;
+      --border: rgba(148, 163, 184, 0.18);
+      --danger: #f87171;
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top, #172554 0%, var(--bg) 55%);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      padding: 32px 16px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 780px;
+    }
+
+    header {
+      margin-bottom: 24px;
+    }
+
+    header h1 {
+      margin: 0 0 6px;
+      font-size: 1.65rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    header p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .card {
+      background: rgba(30, 41, 59, 0.85);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.35);
+    }
+
+    .dropzone {
+      border: 1.5px dashed rgba(56, 189, 248, 0.45);
+      border-radius: 12px;
+      padding: 24px;
+      text-align: center;
+      background: rgba(11, 18, 32, 0.55);
+      transition: border-color 0.2s ease, background 0.2s ease;
+      cursor: pointer;
+    }
+
+    .dropzone.dragover {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.08);
+    }
+
+    .dropzone input[type="file"] {
+      display: none;
+    }
+
+    .btn {
+      margin-top: 16px;
+      width: 100%;
+      padding: 12px 18px;
+      border: none;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #082f49;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: background 0.2s ease, opacity 0.2s ease;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--accent-hover);
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .error-box {
+      margin-top: 16px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: rgba(248, 113, 113, 0.12);
+      border: 1px solid rgba(248, 113, 113, 0.35);
+      color: #fecaca;
+      font-size: 0.9rem;
+      display: none;
+    }
+
+    .results {
+      margin-top: 24px;
+      display: none;
+      grid-template-columns: 180px 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    @media (max-width: 640px) {
+      .results {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .preview-panel {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      text-align: center;
+    }
+
+    .preview-panel img {
+      width: 128px;
+      height: 128px;
+      object-fit: contain;
+      image-rendering: pixelated;
+      border-radius: 8px;
+      background: #000;
+      border: 1px solid var(--border);
+    }
+
+    .prediction-badge {
+      margin-top: 12px;
+      font-size: 2.2rem;
+      font-weight: 800;
+      color: var(--accent);
+      line-height: 1.1;
+    }
+
+    .confidence-label {
+      margin-top: 4px;
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+
+    .probs-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .prob-row {
+      display: grid;
+      grid-template-columns: 24px 1fr 64px;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.88rem;
+    }
+
+    .prob-digit {
+      font-weight: 700;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .prob-row.top .prob-digit,
+    .prob-row.top .prob-value {
+      color: var(--text);
+      font-weight: 700;
+    }
+
+    .bar-track {
+      height: 10px;
+      background: var(--surface-2);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid rgba(148, 163, 184, 0.1);
+    }
+
+    .bar-fill {
+      height: 100%;
+      width: 0%;
+      background: rgba(148, 163, 184, 0.45);
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    .prob-row.top .bar-fill {
+      background: var(--accent);
+    }
+
+    .prob-value {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Reconnaissance de chiffre (MNIST)</h1>
+      <p>Dépose une image de chiffre pour obtenir la classe prédite et la distribution sur 0–9.</p>
+    </header>
+
+    <div class="card">
+      <form id="predict-form">
+        <label class="dropzone" id="dropzone" for="file-input">
+          <div id="file-label">Clique ici ou glisse une image (<strong>PNG, JPG, WEBP</strong>)</div>
+          <input id="file-input" name="file" type="file" accept="image/*" required />
+        </label>
+        <button class="btn" id="submit-btn" type="submit">Prédire</button>
+      </form>
+
+      <div class="error-box" id="error-box"></div>
+
+      <div class="results" id="results">
+        <div class="preview-panel">
+          <img id="preview-img" alt="Aperçu de l'image envoyée" />
+          <div class="prediction-badge" id="predicted-digit">-</div>
+          <div class="confidence-label" id="predicted-conf"></div>
+        </div>
+
+        <div class="probs-list" id="probs-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const form = document.getElementById("predict-form");
+    const fileInput = document.getElementById("file-input");
+    const dropzone = document.getElementById("dropzone");
+    const fileLabel = document.getElementById("file-label");
+    const submitBtn = document.getElementById("submit-btn");
+    const errorBox = document.getElementById("error-box");
+    const resultsBox = document.getElementById("results");
+    const previewImg = document.getElementById("preview-img");
+    const predictedDigitEl = document.getElementById("predicted-digit");
+    const predictedConfEl = document.getElementById("predicted-conf");
+    const probsListEl = document.getElementById("probs-list");
+
+    function showError(message) {
+      errorBox.textContent = message;
+      errorBox.style.display = "block";
+      resultsBox.style.display = "none";
+    }
+
+    function clearError() {
+      errorBox.textContent = "";
+      errorBox.style.display = "none";
+    }
+
+    function updatePreview(file) {
+      if (!file) return;
+      fileLabel.innerHTML = `Fichier sélectionné : <strong>${file.name}</strong>`;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        previewImg.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    fileInput.addEventListener("change", () => {
+      clearError();
+      if (fileInput.files.length > 0) {
+        updatePreview(fileInput.files[0]);
+      }
+    });
+
+    ["dragenter", "dragover"].forEach((evt) => {
+      dropzone.addEventListener(evt, (e) => {
+        e.preventDefault();
+        dropzone.classList.add("dragover");
+      });
+    });
+
+    ["dragleave", "drop"].forEach((evt) => {
+      dropzone.addEventListener(evt, (e) => {
+        e.preventDefault();
+        dropzone.classList.remove("dragover");
+      });
+    });
+
+    dropzone.addEventListener("drop", (e) => {
+      clearError();
+      const files = e.dataTransfer.files;
+      if (files && files.length > 0) {
+        fileInput.files = files;
+        updatePreview(files[0]);
+      }
+    });
+
+    function renderProbabilities(probabilities, topDigit) {
+      probsListEl.innerHTML = "";
+      for (let d = 0; d <= 9; d++) {
+        const key = String(d);
+        const prob = Number(probabilities[key] ?? 0);
+        const pct = (prob * 100).toFixed(1);
+        const isTop = d === Number(topDigit);
+
+        const row = document.createElement("div");
+        row.className = `prob-row${isTop ? " top" : ""}`;
+        row.innerHTML = `
+          <span class="prob-digit">${d}</span>
+          <div class="bar-track">
+            <div class="bar-fill" style="width: ${Math.min(100, Math.max(0, prob * 100)).toFixed(2)}%"></div>
+          </div>
+          <span class="prob-value">${pct}%</span>
+        `;
+        probsListEl.appendChild(row);
+      }
+    }
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      clearError();
+
+      if (!fileInput.files || fileInput.files.length === 0) {
+        showError("Choisis d'abord une image.");
+        return;
+      }
+
+      const formData = new FormData();
+      formData.append("file", fileInput.files[0]);
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Analyse en cours...";
+
+      try {
+        const response = await fetch("/predict", {
+          method: "POST",
+          body: formData,
+        });
+        const data = await response.json();
+
+        if (!response.ok) {
+          showError(data.error || `Erreur HTTP ${response.status}`);
+          return;
+        }
+
+        const topDigit = data.predicted_digit;
+        const topProb = data.confidence ?? Math.max(...data.probabilities);
+
+        predictedDigitEl.textContent = topDigit;
+        predictedConfEl.textContent = `Confiance : ${(topProb * 100).toFixed(1)}%`;
+        renderProbabilities(data.probabilities || {}, topDigit);
+        resultsBox.style.display = "grid";
+      } catch (err) {
+        showError(`Erreur réseau : ${err.message}`);
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Prédire";
+      }
+    });
+  </script>
+</body>
+</html>

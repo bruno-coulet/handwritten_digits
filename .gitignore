@@ -1,13 +1,33 @@
-# Python-generated files
+# Environnements locaux et caches Python / uv
 __pycache__/
-*.py[oc]
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.uv-cache/
+
+# Contrôle de version et fichiers éditeur / OS
+.git/
+.gitignore
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Dossiers locaux / montés par volumes ou notebooks d'exploration
+# notebooks/
+mlartifacts/
+mlruns/
+data/
 build/
 dist/
 wheels/
-*.egg-info
 
 # Virtual environments
 .venv
+venv/
 
 # Securite
 .env
