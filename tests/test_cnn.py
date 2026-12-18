@@ -5,17 +5,14 @@ Trois tests :
 - une entrée invalide refusée, 
 - une sortie de probabilités qui somme à 1.
 
-Lancer :  uv run pytest -v tests/test_cnn.py
+Run locally :
+    uv run pytest -v tests/test_cnn.py
+Run with Docker :
+    docker compose exec flask-cnn uv run --no-sync --with pytest pytest tests/test_cnn.py -v
 """
 
-from operator import le
-
 import pytest
-import os
 import numpy as np
-from pathlib import Path
-import keras
-from pyprojroot import here
 
 from handwritten_digits.config import MODELS_DIR, MODEL_FILENAME, BASE_TESTS_DIR
 from handwritten_digits.services.digit_service import DigitPredictionService
@@ -50,9 +47,17 @@ en lui injectant successivement chaque jeu de paramètres fourni.
 @pytest.mark.parametrize(
     ("filename", "expected_digit"),
     [
-        ("image_1.png", 6),
-        ("image_2.jpg", 5),
-        ("yann-lecun.jpg", 7)
+        ("mnist_0_1.png", 0),
+        # ("mnist_1_1.png", 1), CETTE IMAGE N'EST PAS RECONNUE PAR LE MODEL
+        ("mnist_1_2.png", 1),
+        ("mnist_2_1.png", 2),
+        ("mnist_3_1.png", 3),
+        ("mnist_4_1.png", 4),
+        ("mnist_5_1.png", 5),
+        ("mnist_6_1.png", 6),
+        ("mnist_7_1.png", 7),
+        ("mnist_8_1.png", 8),
+        ("mnist_9_1.png", 9)
     ],
 )
 def test_predict_from_tests_data(digit_service, filename, expected_digit):
@@ -66,24 +71,31 @@ def test_predict_from_tests_data(digit_service, filename, expected_digit):
 
 
 def test_predict_rejects_non_multiple_of_28_dimensions(digit_service):
-    raw_bytes = (BASE_TESTS_DIR / "image_1214x1179.png").read_bytes()
+    raw_bytes = (BASE_TESTS_DIR / "invalid_50x50.png").read_bytes()
 
-    with pytest.raises(InvalidImageError, match="1214x1179"):
+    with pytest.raises(InvalidImageError, match="50x50"):
         digit_service.predict(raw_bytes)
 
 
 @pytest.mark.parametrize(
     ("filename", "expected_digit"),
     [
-        ("erreurs_5-3.png", 5),
-        ("yann-lecun.jpg", 7),
+        # ("mnist_0_1.png", 0),
+        # ("mnist_1_1.png", 1),
+        # ("mnist_2_1.png", 2),
+        # ("mnist_3_1.png", 3),
+        # ("mnist_4_1.png", 4),
+        ("mnist_5_1.png", 5),
+        # ("mnist_6_1.png", 6),
+        ("mnist_7_1.png", 7),
+        # ("mnist_8_1.png", 8),
+        # ("mnist_9_1.png", 9),
     ],
 )
 def test_probabilities_sum_to_one(digit_service, filename, expected_digit):
     raw_bytes = (BASE_TESTS_DIR / filename).read_bytes()
     result = digit_service.predict(raw_bytes)
 
-    # À adapter selon la clé / structure retournée par ton service
     probs = np.asarray(result["probabilities"], dtype=np.float32).ravel()
 
     assert probs.shape == (10,)

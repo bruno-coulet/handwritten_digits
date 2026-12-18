@@ -10,6 +10,7 @@ services:
       - PYTHONUNBUFFERED=1
       - PYTHONPATH=/app/src
       - MODEL_PATH=/app/checkpoints
+      - MLFLOW_TRACKING_URI=http://mlflow:5000
     volumes:
       # Code source monté (pratique en dev avec --reload sur Gunicorn)
       - ./src:/app/src
@@ -17,9 +18,23 @@ services:
       - ./checkpoints:/app/checkpoints:ro
       # Stockage par défaut des artefacts serveur MLflow
       - ./mlartifacts:/app/mlartifacts
+      # Tests    :ro =montés en lecture seule pour pytest
+      - ./tests:/app/tests:ro
       # Préserve le /app/.venv installé par uv dans l'image
       - /app/.venv
     networks:
+      - digits-net
+    restart: unless-stopped
+
+  mlflow:
+    image: ghcr.io/mlflow/mlflow:latest
+    container_name: handwritten-digits-mlflow
+    ports:
+      - 5000:5000
+    volumes: 
+      - ./mlflow_data:/mlflow
+    command: mlflow server --backend-store-uri sqlite:////mlflow/mlflow.db --default-artifact-root /mlflow/mlartifacts --host 0.0.0.0 --port 5000
+    networks: 
       - digits-net
     restart: unless-stopped
 

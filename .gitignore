@@ -20,10 +20,14 @@ Thumbs.db
 # notebooks/
 mlartifacts/
 mlruns/
-data/
+/data/
 build/
 dist/
 wheels/
+
+# Test set
+holdout/
+
 
 # Virtual environments
 .venv
@@ -31,8 +35,6 @@ venv/
 
 # Securite
 .env
-
-.dvc/
 
 
 notebooks/.DS_Store
@@ -44,6 +46,8 @@ notebooks/.DS_Store
 holdout/
 structure.md
 
+.dvc/
+mlflow_data/
 mlruns/
 mlflow.db
 *.log
@@ -65,4 +69,3 @@ temp/
 # Fichiers IA (instructions locales, non versionnees en entreprise)
 CLAUDE.md
 .github/copilot-instructions.md
-/holdout
