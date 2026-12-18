@@ -14,6 +14,7 @@ COPY pyproject.toml uv.lock ./
 RUN uv sync --locked --no-dev --no-install-project
 
 # Copie du code applicatif (et plus tard checkpoints/ si embarqué dans l'image)
+COPY README.md ./
 COPY src/ ./src/
 RUN uv sync --locked --no-dev
 
