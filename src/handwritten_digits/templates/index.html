@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MNIST Digit Classifier</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style-canvas.css') }}">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Reconnaissance de chiffre (MNIST)</h1>
+      <p>Dépose une image de chiffre pour obtenir la classe prédite et la distribution sur 0–9.</p>
+    </header>
+
+    <div class="card">
+      <form id="predict-form">
+        <label class="dropzone" id="dropzone" for="file-input">
+          <div id="file-label">Clique ici ou glisse une image (<strong>PNG, JPG, WEBP</strong>)</div>
+          <input id="file-input" name="file" type="file" accept="image/*" required />
+        </label>
+        <button class="btn" id="submit-btn" type="submit">Prédire</button>
+      </form>
+
+      <div class="error-box" id="error-box"></div>
+
+      <div class="results" id="results">
+      <div class="preview-panel">
+          <img id="preview-img" alt="Aperçu de l'image envoyée" />
+          <div class="prediction-badge" id="predicted-digit">-</div>
+          <div class="confidence-label" id="predicted-conf"></div>
+      </div>
+
+      <div class="probs-list" id="probs-list"></div>
+      </div>
+
+  <hr class="divider" />
+
+  <div class="draw-section">
+    <h2>Ou dessine un chiffre</h2>
+    <div class="canvas-wrapper">
+      <canvas id="draw-canvas" width="280" height="280"></canvas>
+    </div>
+    <div class="draw-actions">
+      <button class="btn btn-secondary" id="clear-canvas-btn" type="button">Effacer</button>
+      <button class="btn" id="predict-canvas-btn" type="button">Prédire le dessin</button>
+    </div>
+  </div>
+  </div>
+</div>
+<script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/app-canvas.js') }}" defer></script>
+</body>
+</html>

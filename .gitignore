@@ -1,13 +1,33 @@
-# Python-generated files
+# Environnements locaux et caches Python / uv
 __pycache__/
-*.py[oc]
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.uv-cache/
+
+# Contrôle de version et fichiers éditeur / OS
+.git/
+.gitignore
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Dossiers locaux / montés par volumes ou notebooks d'exploration
+# notebooks/
+mlartifacts/
+mlruns/
+data/
 build/
 dist/
 wheels/
-*.egg-info
 
 # Virtual environments
 .venv
+venv/
 
 # Securite
 .env
@@ -34,8 +54,12 @@ models/
 *.pyc
 __pycache__/
 
+# DB
+*.db
+mlflow.db
+
 # Donnees locales
-# data/ géré par DVC ? ? ?
+# data/ managed by DVC, holds large .npz but keeps pointers to the actual files in .dvc
 temp/
 
 # Fichiers IA (instructions locales, non versionnees en entreprise)
