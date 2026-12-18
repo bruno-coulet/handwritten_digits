@@ -1,0 +1,31 @@
+.divider {
+  border: none;
+  border-top: 1px solid #e2e8f0;
+  margin: 1.5rem 0;
+}
+
+.draw-section h2 {
+  font-size: 1.1rem;
+  margin-bottom: 0.75rem;
+}
+
+.canvas-wrapper {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 0.75rem;
+}
+
+#draw-canvas {
+  width: 280px;
+  height: 280px;
+  background-color: #ffffff;
+  border: 2px solid #cbd5e1;
+  border-radius: 8px;
+  touch-action: none; /* Évite le défilement tactile pendant le dessin */
+  cursor: crosshair;
+}
+
+.draw-actions {
+  display: flex;
+  gap: 0.75rem;
+}
